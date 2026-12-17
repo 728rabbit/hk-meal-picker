@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- 基本 SEO -->
+  <title>茶餐廳隨機揀餐｜A–H餐轉盤幫你決定今日食乜</title>
+  <meta name="description" content="香港茶餐廳 A–H 餐選擇困難？用呢個隨機轉盤，先揀今日餐廳有邊幾個餐，再轉出結果。純前端、免安裝、支援手機。">
+  <meta name="keywords" content="茶餐廳, 食乜好, 隨機揀餐, A餐B餐, 香港茶餐廳, 午餐選擇器, 轉盤, meal picker, Hong Kong cha chaan teng">
+  <meta name="author" content="你的名字">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://你的username.github.io/hk-meal-picker/">
+
+  <!-- Open Graph / 社交預覽 -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="zh_HK">
+  <meta property="og:title" content="茶餐廳隨機揀餐｜今日食邊個餐？">
+  <meta property="og:description" content="先揀餐廳有邊幾個餐，再轉盤決定。香港茶餐廳 A–H 餐選擇器。">
+  <meta property="og:url" content="https://你的username.github.io/hk-meal-picker/">
+  <meta property="og:image" content="https://你的username.github.io/hk-meal-picker/og-image.png">
+  <meta property="og:site_name" content="茶餐廳隨機揀餐">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="茶餐廳隨機揀餐｜今日食邊個餐？">
+  <meta name="twitter:description" content="先揀餐廳有邊幾個餐，再轉盤決定。">
+  <meta name="twitter:image" content="https://你的username.github.io/hk-meal-picker/og-image.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+
+  <!-- 結構化資料：WebApplication -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "茶餐廳隨機揀餐",
+    "url": "https://你的username.github.io/hk-meal-picker/",
+    "description": "香港茶餐廳 A–H 餐隨機選擇器，先勾選今日餐廳有邊幾個餐，再由轉盤決定。",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Any",
+    "inLanguage": "zh-HK",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "HKD"
+    }
+  }
+  </script>
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "PingFang HK", "Noto Sans HK", system-ui, sans-serif;
+      background: #f9f3ec;
+      color: #2b1e16;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+    }
+    .app { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 16px; }
+
+    .header { display: flex; align-items: center; gap: 12px; padding: 4px 2px; }
+    .logo {
+      width: 42px; height: 42px; border-radius: 10px; background: #a52a1a; color: #fff;
+      display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0;
+    }
+    .header-text h1 { font-size: 18px; font-weight: 800; color: #5c1e12; line-height: 1.2; }
+    .header-text p { font-size: 11px; color: #8c7a6b; margin-top: 2px; }
+
+    .card {
+      background: #fff; border-radius: 18px; padding: 18px 16px;
+      box-shadow: 0 4px 16px rgba(92,30,18,.06); border: 1px solid #efe5da;
+    }
+
+    .wheel-wrap {
+      position: relative; width: 260px; height: 260px; margin: 0 auto 18px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .wheel-canvas {
+      width: 100%; height: 100%; border-radius: 50%;
+      box-shadow: 0 6px 20px rgba(0,0,0,.12);
+    }
+    .pointer {
+      position: absolute; top: -6px; left: 50%; transform: translateX(-50%);
+      width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent;
+      border-top: 18px solid #a52a1a; filter: drop-shadow(0 2px 3px rgba(0,0,0,.25)); z-index: 3;
+    }
+    .spin-center {
+      position: absolute; width: 54px; height: 54px; border-radius: 50%;
+      background: #fff; border: 3px solid #a52a1a; color: #a52a1a;
+      font-size: 18px; font-weight: 900; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; box-shadow: 0 3px 10px rgba(0,0,0,.2); z-index: 2; user-select: none; transition: transform .1s;
+    }
+    .spin-center:active { transform: scale(.93); }
+
+    .spin-btn {
+      width: 100%; padding: 14px; border: none; border-radius: 12px;
+      background: #a52a1a; color: #fff; font-size: 16px; font-weight: 800; letter-spacing: .08em;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+      box-shadow: 0 4px 12px rgba(165,42,26,.3); transition: transform .1s, opacity .15s;
+    }
+    .spin-btn:active { transform: scale(.98); }
+    .spin-btn:disabled { opacity: .45; cursor: default; }
+
+    .menu-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+    .menu-head h2 { font-size: 16px; font-weight: 800; color: #2b1e16; }
+    .menu-head p { font-size: 11px; color: #8c7a6b; margin-top: 3px; }
+    .select-all {
+      background: #f3ebe3; border: none; border-radius: 8px; padding: 6px 10px;
+      font-size: 11px; font-weight: 700; color: #5c3a2e; cursor: pointer;
+    }
+    .menu-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .meal-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 9px 8px 9px 10px; border-radius: 10px; border: 1.5px solid #e8ddd2;
+      background: #fcf8f4; color: #3a2a22; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; transition: all .15s; user-select: none;
+    }
+    .meal-item .circle {
+      width: 15px; height: 15px; border-radius: 50%; border: 2px solid #b5a496;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 9px; color: transparent; transition: all .15s; flex-shrink: 0;
+    }
+    .meal-item.on {
+      background: #a52a1a; border-color: #a52a1a; color: #fff;
+      box-shadow: 0 3px 10px rgba(165,42,26,.2);
+    }
+    .meal-item.on .circle { border-color: #fff; background: #fff; color: #a52a1a; }
+
+    .result-banner {
+      text-align: center; font-size: 15px; font-weight: 800;
+      color: #a52a1a; margin-top: 12px; min-height: 20px;
+    }
+  </style>
+</head>
+<body>
+<main class="app">
+  <header class="header">
+    <div class="logo" aria-hidden="true">🥢</div>
+    <div class="header-text">
+      <h1>茶餐廳隨機揀餐</h1>
+      <p>Hong Kong Neo-Bistro Meal Picker</p>
+    </div>
+  </header>
+
+  <section class="card" aria-label="轉盤">
+    <div class="wheel-wrap">
+      <div class="pointer" aria-hidden="true"></div>
+      <canvas class="wheel-canvas" id="wheel" width="520" height="520" aria-label="茶餐廳餐點隨機轉盤"></canvas>
+      <div class="spin-center" id="spinCenter" onclick="spin()" role="button" tabindex="0" aria-label="轉動轉盤">轉</div>
+    </div>
+    <button class="spin-btn" id="spinBtn" onclick="spin()">
+      <span aria-hidden="true">🎲</span> 開始轉盤！
+    </button>
+    <div class="result-banner" id="resultText" aria-live="polite"></div>
+  </section>
+
+  <section class="card" aria-label="今日餐牌">
+    <div class="menu-head">
+      <div>
+        <h2>今日餐牌</h2>
+        <p id="countText">揀選你想放入轉盤嘅套餐 (0/12)</p>
+      </div>
+      <button class="select-all" id="selectAllBtn" onclick="toggleAll()">全選 / 清除</button>
+    </div>
+    <div class="menu-grid" id="menuGrid"></div>
+  </section>
+
+  <noscript>
+    <p style="text-align:center;font-size:13px;color:#8c7a6b;">呢個茶餐廳隨機揀餐工具需要開啟 JavaScript 先可以用。</p>
+  </noscript>
+</main>
+
+<script>
+  const MEALS = [
+    { id: 'A', label: 'A餐', color: '#a52a1a' },
+    { id: 'B', label: 'B餐', color: '#e5a91c' },
+    { id: 'C', label: 'C餐', color: '#0f6b43' },
+    { id: 'D', label: 'D餐', color: '#e04f36' },
+    { id: 'E', label: 'E餐', color: '#2b2523' },
+    { id: 'F', label: 'F餐', color: '#2a6fb0' },
+    { id: 'G', label: 'G餐', color: '#7a3e9d' },
+    { id: 'H', label: 'H餐', color: '#c2185b' },
+    { id: 'J', label: 'J餐', color: '#00838f' },
+    { id: 'K', label: 'K餐', color: '#f57c00' },
+    { id: 'L', label: 'L餐', color: '#5d4037' },
+    { id: 'M', label: '常餐', color: '#8e24aa' }
+  ];
+
+  // 茶餐廳常見預設：A–F + 常餐 (7 個)
+  const DEFAULT_SELECTED = ['A','B','C','D','E','F','M'];
+
+  let selected = new Set(DEFAULT_SELECTED);
+  try {
+    const saved = JSON.parse(localStorage.getItem('hk_meal_selected_v5') || 'null');
+    if (Array.isArray(saved)) selected = new Set(saved);
+  } catch (e) {}
+
+  let rotation = 0;
+  let spinning = false;
+
+  const canvas = document.getElementById('wheel');
+  const ctx = canvas.getContext('2d');
+  const countText = document.getElementById('countText');
+  const resultText = document.getElementById('resultText');
+  const spinBtn = document.getElementById('spinBtn');
+  const spinCenter = document.getElementById('spinCenter');
+  const menuGrid = document.getElementById('menuGrid');
+
+  function getActiveMeals() { return MEALS.filter(m => selected.has(m.id)); }
+
+  function saveSelected() {
+    try { localStorage.setItem('hk_meal_selected_v5', JSON.stringify([...selected])); } catch (e) {}
+  }
+
+  function drawWheel() {
+    const active = getActiveMeals();
+    const size = canvas.width;
+    const cx = size / 2;
+    const cy = size / 2;
+    const radius = size / 2 - 14;
+
+    ctx.clearRect(0, 0, size, size);
+
+    if (active.length === 0) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.fillStyle = '#e8ddd2';
+      ctx.fill();
+      ctx.fillStyle = '#8c7a6b';
+      ctx.font = 'bold 28px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('請先揀餐', cx, cy);
+      return;
+    }
+
+    const sliceAngle = (Math.PI * 2) / active.length;
+
+    active.forEach((meal, i) => {
+      const start = rotation - Math.PI / 2 + i * sliceAngle;
+      const end = start + sliceAngle;
+
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, radius, start, end);
+      ctx.closePath();
+      ctx.fillStyle = meal.color;
+      ctx.fill();
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      const fontSize = active.length > 8 ? 22 : 28;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(start + sliceAngle / 2);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#fff';
+      ctx.font = `bold ${fontSize}px "PingFang HK", sans-serif`;
+      ctx.fillText(meal.label, radius * 0.64, 4);
+      ctx.restore();
+    });
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    ctx.strokeStyle = '#f0e4d8';
+    ctx.lineWidth = 12;
+    ctx.stroke();
+  }
+
+  function renderMenu() {
+    menuGrid.innerHTML = '';
+    MEALS.forEach(meal => {
+      const isOn = selected.has(meal.id);
+      const div = document.createElement('div');
+      div.className = 'meal-item' + (isOn ? ' on' : '');
+      div.setAttribute('role', 'checkbox');
+      div.setAttribute('aria-checked', isOn ? 'true' : 'false');
+      div.innerHTML = `<span>${meal.label}</span><span class="circle">${isOn ? '✓' : ''}</span>`;
+      div.onclick = () => {
+        if (spinning) return;
+        if (selected.has(meal.id)) selected.delete(meal.id);
+        else selected.add(meal.id);
+        saveSelected();
+        updateUI();
+      };
+      menuGrid.appendChild(div);
+    });
+  }
+
+  function updateUI() {
+    renderMenu();
+    drawWheel();
+    const active = getActiveMeals();
+    countText.textContent = `揀選你想放入轉盤嘅套餐 (${active.length}/${MEALS.length})`;
+    const none = active.length === 0;
+    spinBtn.disabled = none || spinning;
+    spinCenter.style.opacity = none ? '0.4' : '1';
+    spinCenter.style.pointerEvents = none ? 'none' : 'auto';
+  }
+
+  function toggleAll() {
+    if (spinning) return;
+    if (selected.size === MEALS.length) selected.clear();
+    else MEALS.forEach(m => selected.add(m.id));
+    saveSelected();
+    updateUI();
+  }
+
+  function spin() {
+    const active = getActiveMeals();
+    if (active.length === 0 || spinning) return;
+
+    spinning = true;
+    resultText.textContent = '';
+    updateUI();
+
+    const n = active.length;
+    const slice = (Math.PI * 2) / n;
+    const winIndex = Math.floor(Math.random() * n);
+
+    let targetRotation = -(winIndex * slice + slice / 2);
+    targetRotation = ((targetRotation % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+    const currentMod = ((rotation % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+
+    let delta = targetRotation - currentMod;
+    if (delta < 0) delta += Math.PI * 2;
+    delta += (5 + Math.floor(Math.random() * 4)) * Math.PI * 2;
+
+    const startRotation = rotation;
+    const endRotation = rotation + delta;
+    const duration = 3800;
+    const startTime = performance.now();
+
+    function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+
+    function animate(now) {
+      const t = Math.min((now - startTime) / duration, 1);
+      const eased = easeOutCubic(t);
+      rotation = startRotation + (endRotation - startRotation) * eased;
+      drawWheel();
+
+      if (t < 1) {
+        requestAnimationFrame(animate);
+      } else {
+        spinning = false;
+        rotation = endRotation;
+        drawWheel();
+        const winner = active[winIndex];
+        resultText.textContent = `🎉 今日食：${winner.label}！`;
+        updateUI();
+      }
+    }
+
+    requestAnimationFrame(animate);
+  }
+
+  // 鍵盤支援（Enter / Space 觸發中心按鈕）
+  spinCenter.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      spin();
+    }
+  });
+
+  updateUI();
+</script>
+</body>
+</html>
